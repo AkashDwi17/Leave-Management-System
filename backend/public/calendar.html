@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Leave Calendar</title>
+  <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css' rel='stylesheet' />
+  <style>
+    body { margin: 20px; font-family: Arial, sans-serif; }
+    #calendar { max-width: 900px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div style="display:flex; justify-content:space-between; align-items:center; max-width:900px; margin:0 auto 10px;">
+    <h3>Leave Calendar</h3>
+    <div>
+      <a href="/" class="btn btn-sm btn-outline-secondary">Home</a>
+      <a href="/manager.html" class="btn btn-sm btn-outline-primary">Manager</a>
+      <a href="/employee.html" class="btn btn-sm btn-outline-primary">Employee</a>
+    </div>
+  </div>
+  <div id='calendar'></div>
+
+  <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js'></script>
+  <script>
+    const token = localStorage.getItem('token');
+    document.addEventListener('DOMContentLoaded', async function() {
+      const calendarEl = document.getElementById('calendar');
+      const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        events: async function(fetchInfo, successCallback, failureCallback){
+          const res = await fetch('/api/leaves/approved/events', { headers: { Authorization: 'Bearer ' + token } });
+          if(!res.ok){ failureCallback('Error fetching events'); return; }
+          const data = await res.json();
+          successCallback(data.map(d => ({ id: d.id, title: d.title, start: d.start, end: d.end })));
+        }
+      });
+      calendar.render();
+    });
+  </script>
+</body>
+</html>
